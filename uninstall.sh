@@ -1,41 +1,31 @@
 #!/bin/bash
+# FastFlowLM-gtk uninstaller
+# Run with: sudo ./uninstall.sh
 
-# uninstall
+set -e
 
-if [ "$EUID" -ne 0 ]; then 
-  echo "Please run as root (sudo)"
-  exit
+if [ "$EUID" -ne 0 ]; then
+  echo "Please run as root (sudo ./uninstall.sh)"
+  exit 1
 fi
 
-echo "Uninstalling FastFlowLM-gtk..."
+echo "==> Removing FastFlowLM-gtk..."
 
-INSTALL_DIR="/usr/share/fastflowlm-gtk"
-BIN_PATH="/usr/bin/fastflowlm-gtk"
-ICON_PATH="/usr/share/icons/hicolor/256x256/apps/com.marley.FastFlowLM-gtk.png"
-DESKTOP_PATH="/usr/share/applications/com.marley.FastFlowLM-gtk.desktop"
+rm -f  /usr/bin/fastflowlm-gtk
+rm -rf /usr/share/fastflowlm-gtk
+rm -f  /usr/share/applications/com.marley.FastFlowLM-gtk.desktop
+for size in 16 24 32 48 64 128 256 512; do
+    rm -f "/usr/share/icons/hicolor/${size}x${size}/apps/com.marley.FastFlowLM-gtk.png"
+done
 
-# Remove files
-rm -f "$BIN_PATH"
-rm -rf "$INSTALL_DIR"
-rm -f "$ICON_PATH"
-rm -f "$DESKTOP_PATH"
-
-# Update Desktop/Icon Database
-update-desktop-database -q
-gtk-update-icon-cache -f -t /usr/share/icons/hicolor
-
-# Remove memlock fixes (only the file we actually install)
-echo "Reverting memlock system fixes (99-fastflowlm-gtk.conf)..."
+echo "  -> Removing memlock config (/etc/security/limits.d/99-fastflowlm-gtk.conf)..."
 rm -f /etc/security/limits.d/99-fastflowlm-gtk.conf
-echo "     You may want to log out/in or reboot if you had other memlock-dependent apps running."
 
-# Clean up any very old legacy entries if they exist (best-effort, non-destructive)
-if [ -f /etc/security/limits.conf ]; then
-    sed -i '/fastflowlm-gtk/d' /etc/security/limits.conf 2>/dev/null || true
-fi
-if [ -f /etc/systemd/system.conf ]; then
-    sed -i 's/^DefaultLimitMEMLOCK=infinity/#DefaultLimitMEMLOCK=infinity/' /etc/systemd/system.conf 2>/dev/null || true
-fi
+update-desktop-database -q 2>/dev/null || true
+gtk-update-icon-cache -f -t /usr/share/icons/hicolor 2>/dev/null || true
 
-echo "Uninstallation complete!"
-read -p "Press enter to exit..."
+echo "==> Uninstall complete."
+
+if [ -t 0 ]; then
+    read -p "Press Enter to exit..."
+fi

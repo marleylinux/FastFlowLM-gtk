@@ -8,6 +8,9 @@ GTK4 chat app for FastFlowLM. Runs local models without Electron eating all your
 
 Powered by [FastFlowLM](https://github.com/FastFlowLM/FastFlowLM) ❤️
 
+> [!WARNING]
+> **Heads up for Arch Linux users (current `extra` repo issue):** Right now Arch's `xrt` (`2.25.0`) is ahead of `xrt-plugin-amdxdna` (`2.21.75`), which causes `flm serve` to fail with `No NPU device available` / `undefined symbol` in `libxrt_driver_xdna.so.2`. This is an upstream Arch packaging mismatch, not a bug in FastFlowLM-gtk. Once Arch pushes a rebuilt `xrt-plugin-amdxdna` matching `xrt 2.25`, starting models will work again normally.
+
 ![FastFlowLM-gtk Demo](fastflowlm.gif)
 
 ## What it does
@@ -29,9 +32,9 @@ After installing you **have** to log out and back in (or reboot) or the app will
 ## Requirements
 
 - Python 3.11+
-- gtk4 + libadwaita + python-gobject
-- gtksourceview5 + libsoup3 + python-psutil
-- fastflowlm + xrt-plugin-amdxdna
+- `gtk4` (>= 4.16) + `libadwaita` (>= 1.6) + `python-gobject`
+- `gtksourceview5` + `libsoup3` + `python-psutil`
+- `fastflowlm` + `xrt-plugin-amdxdna`
 
 ## Install
 

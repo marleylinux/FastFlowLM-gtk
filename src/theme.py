@@ -1,106 +1,119 @@
-# theme
-import os
+# Theme palettes and dynamic CSS variable injection (GTK 4.16+ / Libadwaita 1.6+)
 import json
-import utils
+import os
 
-# palettes
 THEME_PALETTES = {
     "default": {
-        "accent": "#3584e4", # Adwaita Blue
-        "sidebar_bg": "@sidebar_bg_color",
-        "installed_fg": "#30d158", "installed_bg": "rgba(48, 209, 88, 0.12)",
-        "vlm_fg": "#ab47bc", "vlm_bg": "rgba(171, 71, 188, 0.12)",
-        "download_fg": "#f5c211", "download_bg": "rgba(245, 194, 17, 0.12)"
+        "accent": None,
+        "installed_fg": "#30d158",
+        "installed_bg": "rgba(48, 209, 88, 0.12)",
+        "vlm_fg": "#ab47bc",
+        "vlm_bg": "rgba(171, 71, 188, 0.12)",
+        "download_fg": "#f5c211",
+        "download_bg": "rgba(245, 194, 17, 0.12)",
     },
     "ryzen": {
-        "accent": "#ff3b30", # Luminous Red
-        "sidebar_bg": "@sidebar_bg_color",
-        "installed_fg": "#ff9f0a", "installed_bg": "rgba(255, 159, 10, 0.12)",
-        "vlm_fg": "#bf5af2", "vlm_bg": "rgba(191, 90, 242, 0.12)",
-        "download_fg": "#ffd60a", "download_bg": "rgba(255, 214, 10, 0.12)"
+        "accent": "#ff3b30",
+        "installed_fg": "#ff9f0a",
+        "installed_bg": "rgba(255, 159, 10, 0.12)",
+        "vlm_fg": "#bf5af2",
+        "vlm_bg": "rgba(191, 90, 242, 0.12)",
+        "download_fg": "#ffd60a",
+        "download_bg": "rgba(255, 214, 10, 0.12)",
     },
     "geforce": {
-        "accent": "#76ff03", # Electric Lime
-        "sidebar_bg": "@sidebar_bg_color",
-        "installed_fg": "#00e5ff", "installed_bg": "rgba(0, 229, 255, 0.12)",
-        "vlm_fg": "#ff4081", "vlm_bg": "rgba(255, 64, 129, 0.12)",
-        "download_fg": "#ffd60a", "download_bg": "rgba(255, 214, 10, 0.12)"
+        "accent": "#76ff03",
+        "installed_fg": "#00e5ff",
+        "installed_bg": "rgba(0, 229, 255, 0.12)",
+        "vlm_fg": "#ff4081",
+        "vlm_bg": "rgba(255, 64, 129, 0.12)",
+        "download_fg": "#ffd60a",
+        "download_bg": "rgba(255, 214, 10, 0.12)",
     },
     "intel": {
-        "accent": "#0071e3", # Intel Luminous Blue
-        "sidebar_bg": "@sidebar_bg_color",
-        "installed_fg": "#30d158", "installed_bg": "rgba(48, 209, 88, 0.12)",
-        "vlm_fg": "#ff9f0a", "vlm_bg": "rgba(255, 159, 10, 0.12)",
-        "download_fg": "#ffea00", "download_bg": "rgba(255, 234, 0, 0.12)"
+        "accent": "#0071e3",
+        "installed_fg": "#30d158",
+        "installed_bg": "rgba(48, 209, 88, 0.12)",
+        "vlm_fg": "#ff9f0a",
+        "vlm_bg": "rgba(255, 159, 10, 0.12)",
+        "download_fg": "#ffea00",
+        "download_bg": "rgba(255, 234, 0, 0.12)",
     },
     "arch": {
-        "accent": "#1793d1", # Arch Blue
-        "sidebar_bg": "@sidebar_bg_color",
-        "installed_fg": "#ffd60a", "installed_bg": "rgba(255, 214, 10, 0.12)",
-        "vlm_fg": "#bf5af2", "vlm_bg": "rgba(191, 90, 242, 0.12)",
-        "download_fg": "#ff9f0a", "download_bg": "rgba(255, 159, 10, 0.12)"
+        "accent": "#1793d1",
+        "installed_fg": "#ffd60a",
+        "installed_bg": "rgba(255, 214, 10, 0.12)",
+        "vlm_fg": "#bf5af2",
+        "vlm_bg": "rgba(191, 90, 242, 0.12)",
+        "download_fg": "#ff9f0a",
+        "download_bg": "rgba(255, 159, 10, 0.12)",
     },
     "saints": {
-        "accent": "#af52de", # Saints Purple
-        "sidebar_bg": "@sidebar_bg_color",
-        "installed_fg": "#5eebff", "installed_bg": "rgba(94, 235, 255, 0.12)",
-        "vlm_fg": "#ff3700", "vlm_bg": "rgba(255, 55, 0, 0.12)",
-        "download_fg": "#ffd60a", "download_bg": "rgba(255, 214, 10, 0.12)"
+        "accent": "#af52de",
+        "installed_fg": "#5eebff",
+        "installed_bg": "rgba(94, 235, 255, 0.12)",
+        "vlm_fg": "#ff3700",
+        "vlm_bg": "rgba(255, 55, 0, 0.12)",
+        "download_fg": "#ffd60a",
+        "download_bg": "rgba(255, 214, 10, 0.12)",
     },
     "noctua": {
-        "accent": "#9c6644", # Noctua Brown
-        "sidebar_bg": "@sidebar_bg_color",
-        "installed_fg": "#a8dadc", "installed_bg": "rgba(168, 218, 220, 0.12)",
-        "vlm_fg": "#e63946", "vlm_bg": "rgba(230, 57, 70, 0.12)",
-        "download_fg": "#ffd60a", "download_bg": "rgba(255, 214, 10, 0.12)"
-    }
+        "accent": "#9c6644",
+        "installed_fg": "#a8dadc",
+        "installed_bg": "rgba(168, 218, 220, 0.12)",
+        "vlm_fg": "#e63946",
+        "vlm_bg": "rgba(230, 57, 70, 0.12)",
+        "download_fg": "#ffd60a",
+        "download_bg": "rgba(255, 214, 10, 0.12)",
+    },
 }
 
+
 def load_theme_name() -> str:
-    # load theme name
     config_path = os.path.expanduser("~/.config/flm/theme.json")
     if os.path.exists(config_path):
         try:
-            with open(config_path, "r") as f:
-                return json.load(f).get("theme_name", "default")
+            with open(config_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                name = data.get("theme_name", "default")
+                if isinstance(name, str) and name in THEME_PALETTES:
+                    return name
         except Exception:
             pass
     return "default"
 
-def apply_theme(app, theme_name: str) -> None:
-    # Get palette or fallback to default
+
+def build_theme_css(theme_name: str) -> str:
     palette = THEME_PALETTES.get(theme_name, THEME_PALETTES["default"])
     accent = palette["accent"]
-    sidebar_bg = palette["sidebar_bg"]
-    
-    css_lines = []
-    if theme_name != "default":
-        css_lines.append(f"@define-color accent_color {accent};")
-        css_lines.append(f"@define-color accent_bg_color {accent};")
-        css_lines.append("@define-color accent_fg_color #ffffff;")
-        css_lines.append(f"@define-color suggested_bg_color {accent};")
-        css_lines.append("@define-color suggested_fg_color #ffffff;")
-        css_lines.append(f"@define-color selection_bg_color {accent};")
-        css_lines.append("@define-color selection_fg_color #ffffff;")
-        
-        # Explicit overrides for buttons and entries to force them to use the accent
-        css_lines.append(".suggested-action { background-color: @accent_bg_color; color: @accent_fg_color; }")
-        css_lines.append(".accent-btn { background-color: @accent_bg_color; color: @accent_fg_color; }")
-        css_lines.append("selection { background-color: @accent_bg_color; color: @accent_fg_color; }")
-    else:
-        # For default, use standard Adwaita blue
-        css_lines.append("@define-color accent_bg_color #3584e4;")
 
-    # Inject dynamic sidebar and badge colors
-    if sidebar_bg != "@sidebar_bg_color":
-        css_lines.append(f"@define-color sidebar_bg_color {sidebar_bg};")
-    css_lines.append(f"@define-color installed_badge_fg {palette['installed_fg']};")
-    css_lines.append(f"@define-color installed_badge_bg {palette['installed_bg']};")
-    css_lines.append(f"@define-color vlm_badge_fg {palette['vlm_fg']};")
-    css_lines.append(f"@define-color vlm_badge_bg {palette['vlm_bg']};")
-    css_lines.append(f"@define-color download_badge_fg {palette['download_fg']};")
-    css_lines.append(f"@define-color download_badge_bg {palette['download_bg']};")
+    root_vars = [
+        f"--installed-badge-fg: {palette['installed_fg']};",
+        f"--installed-badge-bg: {palette['installed_bg']};",
+        f"--vlm-badge-fg: {palette['vlm_fg']};",
+        f"--vlm-badge-bg: {palette['vlm_bg']};",
+        f"--download-badge-fg: {palette['download_fg']};",
+        f"--download-badge-bg: {palette['download_bg']};",
+    ]
 
-    # append standard css
-    full_css = "\n".join(css_lines) + "\n" + utils.CSS
-    app.css_provider.load_from_data(full_css.encode())
+    extra_rules = []
+    if theme_name != "default" and accent:
+        root_vars.extend([
+            f"--accent-bg-color: {accent};",
+            "--accent-fg-color: #ffffff;",
+            "--accent-color: oklab(from var(--accent-bg-color) var(--standalone-color-oklab));",
+        ])
+        extra_rules.extend([
+            ".suggested-action { background-color: var(--accent-bg-color); color: var(--accent-fg-color); }",
+            ".accent-btn { background-color: var(--accent-bg-color); color: var(--accent-fg-color); }",
+            "selection { background-color: var(--accent-bg-color); color: var(--accent-fg-color); }",
+        ])
+
+    return ":root {\n    " + "\n    ".join(root_vars) + "\n}\n" + "\n".join(extra_rules)
+
+
+def apply_theme(app, theme_name: str) -> None:
+    css = build_theme_css(theme_name)
+    provider = getattr(app, "theme_css_provider", None) or app.css_provider
+    provider.load_from_string(css)

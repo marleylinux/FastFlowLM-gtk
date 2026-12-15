@@ -1,71 +1,78 @@
 #!/bin/bash
+# FastFlowLM-gtk manual installer (mirrors PKGBUILD)
+# Run with: sudo ./install.sh
 
-# FastFlowLM-gtk Manual Installation Script
-# This script mirrors the AUR PKGBUILD installation logic.
-# Run with sudo: sudo ./install.sh
+set -e
+cd "$(dirname "$0")"
 
-if [ "$EUID" -ne 0 ]; then 
-  echo "Please run as root (sudo)"
-  exit
+if [ "$EUID" -ne 0 ]; then
+  echo "Please run as root (sudo ./install.sh)"
+  exit 1
 fi
 
-echo "Installing system dependencies (Arch Linux)..."
+echo "==> Checking system dependencies..."
 if command -v pacman >/dev/null 2>&1; then
-    pacman -S --needed --noconfirm fastflowlm python python-gobject gtk4 libadwaita libsoup3 gtksourceview5 python-psutil xrt-plugin-amdxdna 2>/dev/null || echo "  -> Warning: pacman dependency installation step failed or was skipped. Please ensure all dependencies are installed manually."
+    pacman -S --needed --noconfirm fastflowlm python python-gobject gtk4 libadwaita libsoup3 gtksourceview5 python-psutil xrt-plugin-amdxdna 2>/dev/null || echo "  -> Warning: pacman dependency installation step failed or was skipped. Make sure all dependencies are installed."
 else
-    echo "  -> Non-Arch system detected. Skipping pacman step. Please install dependencies manually:"
-    echo "     gtk4 libadwaita gtksourceview5 libsoup3 python-gobject python-psutil fastflowlm xrt-plugin-amdxdna"
+    echo "  -> Non-Arch system detected. Skipping pacman step. Make sure these are installed:"
+    echo "     python>=3.11 gtk4>=4.16 libadwaita>=1.6 gtksourceview5 libsoup3 python-gobject python-psutil fastflowlm xrt-plugin-amdxdna"
 fi
 
-echo "Installing FastFlowLM-gtk files..."
+echo "==> Installing FastFlowLM-gtk..."
 
 INSTALL_DIR="/usr/share/fastflowlm-gtk"
 BIN_DIR="/usr/bin"
-ICON_DIR="/usr/share/icons/hicolor/256x256/apps"
 APP_DIR="/usr/share/applications"
 
-# Create directories
 mkdir -p "$INSTALL_DIR"
 mkdir -p "$INSTALL_DIR/assets"
-mkdir -p "$ICON_DIR"
 mkdir -p "$APP_DIR"
 
-# Install all Python files
+echo "  -> Copying Python files and assets..."
 cp src/*.py "$INSTALL_DIR/"
 chmod 644 "$INSTALL_DIR"/*.py
 chmod 755 "$INSTALL_DIR/app.py"
 
-# Install custom model avatars
-cp src/assets/*.png "$INSTALL_DIR/assets/"
-chmod 644 "$INSTALL_DIR/assets"/*.png
+cp -r src/assets/. "$INSTALL_DIR/assets/"
+find "$INSTALL_DIR/assets" -type d -exec chmod 755 {} +
+find "$INSTALL_DIR/assets" -type f -exec chmod 644 {} +
 
-# Install icon
-install -m644 "src/assets/com.marley.FastFlowLM-gtk.png" "$ICON_DIR/com.marley.FastFlowLM-gtk.png"
-chmod 644 "$ICON_DIR/com.marley.FastFlowLM-gtk.png"
+echo "  -> Installing hicolor icons..."
+for size in 16 24 32 48 64 128 256 512; do
+    ICON_DIR="/usr/share/icons/hicolor/${size}x${size}/apps"
+    mkdir -p "$ICON_DIR"
+    if [ -f "src/assets/icons/${size}x${size}/com.marley.FastFlowLM-gtk.png" ]; then
+        cp "src/assets/icons/${size}x${size}/com.marley.FastFlowLM-gtk.png" "$ICON_DIR/com.marley.FastFlowLM-gtk.png"
+        chmod 644 "$ICON_DIR/com.marley.FastFlowLM-gtk.png"
+    fi
+done
 
-# Install Desktop file
+echo "  -> Installing .desktop file..."
 cp com.marley.FastFlowLM-gtk.desktop "$APP_DIR/com.marley.FastFlowLM-gtk.desktop"
 chmod 644 "$APP_DIR/com.marley.FastFlowLM-gtk.desktop"
 
-# Install memlock limits config (auto setup)
-echo "  -> Installing memlock configuration (unlimited memory locking)..."
+echo "  -> Installing memlock configuration (/etc/security/limits.d/99-fastflowlm-gtk.conf)..."
 mkdir -p /etc/security/limits.d
 echo '* - memlock unlimited' > /etc/security/limits.d/99-fastflowlm-gtk.conf
 chmod 644 /etc/security/limits.d/99-fastflowlm-gtk.conf
-echo "     Memlock config installed. You MUST log out and back in (or reboot) for it to take effect."
-echo "     The app will show a hard blocking page until unlimited memlock is active."
+echo "     You MUST log out and back in (or reboot) for memlock limits to take effect."
 
-# Create executable wrapper
-cat <<EOF > "$BIN_DIR/fastflowlm-gtk"
+echo "  -> Creating launcher..."
+cat > "$BIN_DIR/fastflowlm-gtk" << EOF
 #!/bin/sh
-export PYTHONPATH="$INSTALL_DIR:\$PYTHONPATH"
-exec python3 $INSTALL_DIR/app.py "\$@"
+export PYTHONPATH="$INSTALL_DIR\${PYTHONPATH:+:\$PYTHONPATH}"
+exec python3 "$INSTALL_DIR/app.py" "\$@"
 EOF
 chmod 755 "$BIN_DIR/fastflowlm-gtk"
 
-# Update Desktop/Icon Database
-update-desktop-database -q
-gtk-update-icon-cache -f -t /usr/share/icons/hicolor
+update-desktop-database -q 2>/dev/null || true
+gtk-update-icon-cache -f -t /usr/share/icons/hicolor 2>/dev/null || true
 
-echo "Installation complete! You can now launch 'FastFlowLM-gtk' from your app menu."
-read -p "Press enter to exit..."
+echo ""
+echo "==> Installation complete!"
+echo "    Launch 'FastFlowLM-gtk' from your app menu, or run: fastflowlm-gtk"
+echo ""
+
+if [ -t 0 ]; then
+    read -p "Press Enter to exit..."
+fi

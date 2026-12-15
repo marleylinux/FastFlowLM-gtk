@@ -119,6 +119,14 @@ class FlmChatApp(Adw.Application):
         threading.Thread(target=run_cache, daemon=True).start()
 
     def do_activate(self) -> None:
+        # register local assets so the app icon resolves when running from source
+        try:
+            icon_theme = Gtk.IconTheme.get_for_display(Gdk.Display.get_default())
+            curr_dir = os.path.dirname(os.path.abspath(__file__))
+            icon_theme.add_search_path(os.path.join(curr_dir, "assets"))
+        except Exception as e:
+            logging.debug("Failed to register local icon path: %s", e)
+
         import resource
         soft, hard = resource.getrlimit(resource.RLIMIT_MEMLOCK)
         if soft != resource.RLIM_INFINITY:
@@ -1357,7 +1365,7 @@ class FlmChatApp(Adw.Application):
         about = Adw.AboutDialog()
         about.set_application_name("FastFlowLM-gtk")
         about.set_application_icon("com.marley.FastFlowLM-gtk")
-        about.set_version("2.5.6")
+        about.set_version("2.5.7")
         about.set_developer_name("marley")
         about.set_website("https://github.com/marleylinux/FastFlowLM-gtk")
         about.set_issue_url("https://github.com/marleylinux/FastFlowLM-gtk/issues")

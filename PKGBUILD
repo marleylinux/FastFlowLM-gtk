@@ -9,7 +9,7 @@ license=('MIT')
 install="fastflowlm-gtk.install"
 depends=('python>=3.11' 'python-gobject' 'gtk4>=4.16' 'libadwaita>=1.6' 'libsoup3' 'gtksourceview5' 'python-psutil' 'fastflowlm' 'xrt-plugin-amdxdna')
 source=("$pkgname-$pkgver-$pkgrel.tar.gz::https://github.com/marleylinux/FastFlowLM-gtk/archive/refs/tags/v${pkgver}.tar.gz")
-sha256sums=('ff1a55951bd68c7e6d649976f9e2a4e4e14514178b36be574f36c40834d47e32')
+sha256sums=('a42c34633344b922d2fb4a36e492ae18b9fe370745fee5f10d1f77d89d3d71d3')
 
 package() {
   cd "$srcdir/FastFlowLM-gtk-$pkgver"

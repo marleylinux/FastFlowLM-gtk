@@ -16,6 +16,6 @@ pkgbase = fastflowlm-gtk
 	depends = fastflowlm
 	depends = xrt-plugin-amdxdna
 	source = fastflowlm-gtk-2.5.8-1.tar.gz::https://github.com/marleylinux/FastFlowLM-gtk/archive/refs/tags/v2.5.8.tar.gz
-	sha256sums = ff1a55951bd68c7e6d649976f9e2a4e4e14514178b36be574f36c40834d47e32
+	sha256sums = a42c34633344b922d2fb4a36e492ae18b9fe370745fee5f10d1f77d89d3d71d3
 
 pkgname = fastflowlm-gtk

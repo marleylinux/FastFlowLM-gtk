@@ -104,10 +104,12 @@ def stop_server_process(proc: Optional[subprocess.Popen], timeout: float = 2.0) 
         logging.error(f"Error stopping server process: {e}")
 
 
-def kill_existing_servers(port: int = 52625) -> None:
+def kill_existing_servers(port: int = 52625, exclude_pid: Optional[int] = None) -> None:
     """Terminate leftover flm serve instances using our default port."""
     for proc in list(_iter_flm_serve_procs()):
         try:
+            if exclude_pid is not None and proc.pid == exclude_pid:
+                continue
             cmdline = proc.info.get("cmdline") or []
             # Skip servers explicitly bound to a different custom port
             custom_port = None
@@ -185,7 +187,9 @@ def start_flm_serve(
     pmode: str = "performance",
     ctx_len: int = 8192,
 ) -> subprocess.Popen:
+    old_pid = None
     if current_server_process:
+        old_pid = current_server_process.pid
         threading.Thread(
             target=stop_server_process,
             args=(current_server_process,),
@@ -193,7 +197,7 @@ def start_flm_serve(
         ).start()
 
     # Clear any leftover server bound to our default port before spawning
-    kill_existing_servers()
+    kill_existing_servers(exclude_pid=old_pid)
 
     log_file = subprocess.DEVNULL
     try:

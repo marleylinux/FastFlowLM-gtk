@@ -1,4 +1,4 @@
-# Event handlers for chat input, attachments, drag-and-drop, history, and export
+# Event handlers for chat input, attachments, drag and drop, history, and export
 import logging
 import os
 import time
@@ -167,7 +167,7 @@ def on_allow_switch_toggled(app, action, value) -> None:
     if new_state:
         dialog = Adw.AlertDialog.new(
             "Enable Model Switching?",
-            "Allowing model switching lets you change the active model mid-chat, which will reload the model server. Continue?",
+            "Allowing model switching lets you change the active model mid chat, which will reload the model server. Continue?",
         )
         dialog.add_response("cancel", "Cancel")
         dialog.add_response("enable", "Enable")
@@ -404,7 +404,9 @@ def on_export_clicked(app) -> None:
                 if msg.get("attachments"):
                     md_lines.append("\n*Attachments:*")
                     for att in msg["attachments"]:
-                        md_lines.append(f"\n- `{att['name']}` ({att['type']})")
+                        att_name = att.get("name") or os.path.basename(att.get("path", "attachment"))
+                        att_type = att.get("type", "file")
+                        md_lines.append(f"\n- `{att_name}` ({att_type})")
                     md_lines.append("\n")
                 md_lines.append("\n---\n")
 

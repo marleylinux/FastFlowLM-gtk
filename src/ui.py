@@ -7,7 +7,7 @@ import shutil
 import subprocess
 
 import psutil
-from gi.repository import Adw, Gdk, Gtk, Pango
+from gi.repository import Adw, Gdk, GObject, Gtk, Pango
 
 import display
 import flm
@@ -192,7 +192,7 @@ def show_welcome_message(app) -> None:
 
     status_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
     status_box.set_valign(Gtk.Align.CENTER)
-    status_pill = Gtk.Label(label="Live")
+    status_pill = Gtk.Label(label="● Live")
     status_pill.add_css_class("live-status-pill")
     status_box.append(status_pill)
     hero_box.set_start_widget(status_box)
@@ -201,7 +201,7 @@ def show_welcome_message(app) -> None:
     center_content.set_halign(Gtk.Align.CENTER)
     center_content.set_valign(Gtk.Align.CENTER)
 
-    hero_icon = Gtk.Image.new_from_icon_name("utilities-system-monitor-symbolic")
+    hero_icon = Gtk.Image.new_from_icon_name("computer-symbolic")
     hero_icon.set_pixel_size(48)
     hero_icon.add_css_class("hero-icon")
     center_content.append(hero_icon)
@@ -266,7 +266,7 @@ def show_welcome_message(app) -> None:
     app.diagnostic_fix_btn = diag_fix_btn
     welcome_container.append(diag_box)
 
-    # Main 2-column dashboard grid
+    # Main 2 column dashboard grid
     main_grid = Gtk.Grid()
     main_grid.set_column_homogeneous(True)
     main_grid.set_column_spacing(16)
@@ -309,7 +309,7 @@ def show_welcome_message(app) -> None:
     cards_box.append(ram_card)
 
     npu_card = _build_monitor_card(
-        "cpu-symbolic",
+        "applications-science-symbolic",
         "AMD NPU",
         "Validating",
         "NPU",
@@ -348,7 +348,7 @@ def show_welcome_message(app) -> None:
         "<span size='medium'>Native GTK4 chat interface for local models on FastFlowLM.</span>\n\n"
         "• Download, switch, and manage local models inside the app\n"
         "• Drag and drop images (for vision models) and text or code files\n"
-        "• Syntax-highlighted code blocks with quick copy buttons\n"
+        "• Syntax highlighted code blocks with quick copy buttons\n"
         "• Searchable chat history with pinned favourites and Markdown export\n"
         "• Live RAM and AMD NPU status checks"
     )
@@ -430,7 +430,7 @@ def build_sidebar(app) -> Adw.ToolbarView:
     db_main_box.set_margin_top(4)
     db_main_box.set_margin_bottom(4)
 
-    db_icon = Gtk.Image.new_from_icon_name("utilities-system-monitor-symbolic")
+    db_icon = Gtk.Image.new_from_icon_name("view-grid-symbolic")
     db_icon.set_pixel_size(20)
     db_icon.set_valign(Gtk.Align.CENTER)
     db_icon.set_halign(Gtk.Align.CENTER)
@@ -508,7 +508,12 @@ def build_main_content(app) -> Adw.ToolbarView:
     app.btn_sidebar = Gtk.ToggleButton(icon_name="sidebar-show-symbolic")
     app.btn_sidebar.set_active(True)
     app.btn_sidebar.set_tooltip_text("Toggle Sidebar (F9)")
-    app.btn_sidebar.connect("toggled", lambda b: app.split_view.set_show_sidebar(b.get_active()))
+    app.split_view.bind_property(
+        "show-sidebar",
+        app.btn_sidebar,
+        "active",
+        GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE,
+    )
     app.header.pack_start(app.btn_sidebar)
 
     app.btn_repair = Gtk.Button(icon_name="view-refresh-symbolic")
@@ -594,7 +599,7 @@ def build_main_content(app) -> Adw.ToolbarView:
     app.input_scroll.set_child(app.entry)
     input_container.append(app.input_scroll)
 
-    app.btn_attach = Gtk.Button(icon_name="paperclip-symbolic")
+    app.btn_attach = Gtk.Button(icon_name="mail-attachment-symbolic")
     app.btn_attach.add_css_class("flat")
     app.btn_attach.set_valign(Gtk.Align.CENTER)
     app.btn_attach.set_tooltip_text("Attach Files or Images")
@@ -639,13 +644,31 @@ def build_memlock_page(app) -> Adw.ToolbarView:
     toolbar.add_top_bar(header)
 
     status = Adw.StatusPage()
-    status.set_icon_name("memory-symbolic")
+    status.set_icon_name("dialog-warning-symbolic")
     status.set_title("Memory Locking Required")
 
     conf_path = "/etc/security/limits.d/99-fastflowlm-gtk.conf"
 
     def _trigger_reboot(_b):
-        subprocess.Popen(["systemctl", "reboot"])
+        dlg = Adw.AlertDialog(
+            heading="Restart Computer?",
+            body="Unsaved work in open applications may be lost. Restart now to apply the memlock limit?",
+        )
+        dlg.add_response("cancel", "Cancel")
+        dlg.add_response("reboot", "Restart Now")
+        dlg.set_response_appearance("reboot", Adw.ResponseAppearance.DESTRUCTIVE)
+        dlg.set_default_response("cancel")
+        dlg.set_close_response("cancel")
+
+        def _on_resp(_d, resp):
+            if resp == "reboot":
+                try:
+                    subprocess.Popen(["systemctl", "reboot"])
+                except OSError as e:
+                    logging.error(f"Failed to reboot: {e}")
+
+        dlg.connect("response", _on_resp)
+        dlg.present(app.win)
 
     if os.path.exists(conf_path):
         status.set_description(
@@ -877,6 +900,8 @@ def build_settings_popover(app) -> Gtk.Popover:
     btn_export.add_css_class("flat")
 
     def on_export(_btn):
+        nonlocal applied_on_click
+        applied_on_click = True
         popover.popdown()
         import handlers
         handlers.on_export_clicked(app)

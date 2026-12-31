@@ -34,8 +34,7 @@ CSS = """
 :root {
     --semantic-green: #30d158;
     --semantic-yellow: #ffd60a;
-    --semantic-red: #ff3b30;
-    --warning-red: #e01b24;
+    --semantic-red: #ed1c24;
     --flm-sidebar-bg: color-mix(in srgb, var(--window-bg-color) 98%, var(--window-fg-color));
     --installed-badge-fg: #30d158;
     --installed-badge-bg: rgba(48, 209, 88, 0.12);
@@ -116,7 +115,7 @@ window.fastflowlm-win {
 
 .avatar-box.avatar-user {
     background-color: color-mix(in srgb, var(--accent-bg-color) 12%, transparent);
-    color: var(--accent-bg-color);
+    color: var(--accent-color);
 }
 
 .avatar-box image {
@@ -139,7 +138,7 @@ window.fastflowlm-win {
 .bubble-model-label {
     font-weight: bold;
     font-size: 11px;
-    color: var(--accent-bg-color);
+    color: var(--accent-color);
 }
 
 .bubble-user-label {
@@ -177,7 +176,7 @@ window.fastflowlm-win {
 }
 
 .bubble-action-btn:hover image {
-    color: var(--accent-bg-color);
+    color: var(--accent-color);
 }
 
 .user-bubble .bubble-action-btn image {
@@ -249,14 +248,12 @@ button.suggested-action:hover {
     background-color: color-mix(in srgb, var(--accent-bg-color) 85%, white);
 }
 
-.accent-btn:not(.circular):hover,
-button.suggested-action:not(.circular):hover {
+.accent-btn:not(.circular):hover {
     transform: translateY(-4px);
     box-shadow: 0 8px 16px color-mix(in srgb, var(--accent-bg-color) 30%, transparent);
 }
 
-.accent-btn:not(.circular):active,
-button.suggested-action:not(.circular):active {
+.accent-btn:not(.circular):active {
     transform: translateY(-1px);
 }
 
@@ -286,7 +283,7 @@ button.circular image {
 }
 
 .input-view button {
-    color: var(--accent-bg-color);
+    color: var(--accent-color);
     transition: color 0.2s ease;
 }
 
@@ -295,7 +292,7 @@ button.circular image {
 }
 
 .input-view button:hover {
-    color: color-mix(in srgb, var(--accent-bg-color) 82%, white);
+    color: color-mix(in srgb, var(--accent-color) 82%, var(--window-fg-color));
 }
 
 /* Code blocks */
@@ -421,7 +418,7 @@ progressbar text {
 }
 
 .selected-model-row .model-icon {
-    color: var(--accent-bg-color);
+    color: var(--accent-color);
 }
 
 .model-name-label {
@@ -431,7 +428,7 @@ progressbar text {
 }
 
 .selected-model-row .model-name-label {
-    color: var(--accent-bg-color);
+    color: var(--accent-color);
 }
 
 .uninstalled-model-label {
@@ -484,12 +481,12 @@ progressbar text {
 
 .model-badge.badge-active {
     background-color: color-mix(in srgb, var(--accent-bg-color) 15%, transparent);
-    color: var(--accent-bg-color);
+    color: var(--accent-color);
 }
 
 /* Model picker row buttons */
 .model-check-icon {
-    color: var(--accent-bg-color);
+    color: var(--accent-color);
     margin-right: 6px;
 }
 
@@ -511,11 +508,11 @@ progressbar text {
 }
 
 .model-picker-row button.flat.download-btn {
-    color: var(--accent-bg-color);
+    color: var(--accent-color);
 }
 
 .model-picker-row button.flat.download-btn:hover {
-    color: color-mix(in srgb, var(--accent-bg-color) 85%, white);
+    color: color-mix(in srgb, var(--accent-color) 85%, var(--window-fg-color));
 }
 
 .model-picker-row button.flat.delete-btn {
@@ -531,7 +528,7 @@ progressbar text {
 }
 
 .model-picker-row button.flat.info-btn:hover {
-    color: var(--accent-bg-color);
+    color: var(--accent-color);
 }
 
 /* Navigation & sidebar (arch-gtk style) */
@@ -565,26 +562,26 @@ progressbar text {
 }
 
 .navigation-sidebar row:hover {
-    background-color: color-mix(in srgb, var(--window-fg-color) 5%, transparent);
+    background-color: color-mix(in srgb, var(--accent-bg-color) 9%, transparent);
 }
 
 .navigation-sidebar row:selected {
     background-color: color-mix(in srgb, var(--accent-bg-color) 14%, transparent);
-    color: var(--accent-bg-color);
+    color: var(--accent-color);
 }
 
 .navigation-sidebar row:selected .sidebar-title {
-    color: var(--accent-bg-color);
+    color: var(--accent-color);
     font-weight: 700;
 }
 
 .navigation-sidebar row:selected .sidebar-subtitle {
-    color: color-mix(in srgb, var(--accent-bg-color) 75%, transparent);
+    color: color-mix(in srgb, var(--accent-color) 75%, transparent);
 }
 
 .navigation-sidebar row:selected .favorite-btn,
 .navigation-sidebar row:selected .delete-btn {
-    color: color-mix(in srgb, var(--accent-bg-color) 70%, transparent);
+    color: color-mix(in srgb, var(--accent-color) 70%, transparent);
 }
 
 .sidebar-title {
@@ -611,7 +608,7 @@ progressbar text {
 }
 
 .hero-icon {
-    color: var(--accent-bg-color);
+    color: var(--accent-color);
     -gtk-icon-shadow: 0 0 20px color-mix(in srgb, var(--accent-bg-color) 50%, transparent);
 }
 
@@ -631,7 +628,7 @@ progressbar text {
 
 .hero-cpu-badge {
     background-color: color-mix(in srgb, var(--accent-bg-color) 10%, transparent);
-    color: var(--accent-bg-color);
+    color: var(--accent-color);
     border: 1px solid color-mix(in srgb, var(--accent-bg-color) 25%, transparent);
     border-radius: 8px;
     padding: 2px 10px;
@@ -722,7 +719,7 @@ progressbar text {
 .monitor-limit-badge {
     font-size: 9.5px;
     font-weight: bold;
-    color: var(--accent-bg-color);
+    color: var(--accent-color);
     background-color: color-mix(in srgb, var(--accent-bg-color) 10%, transparent);
     border: 1px solid color-mix(in srgb, var(--accent-bg-color) 20%, transparent);
     border-radius: 8px;
@@ -732,7 +729,7 @@ progressbar text {
 .monitor-value-label {
     font-size: 24px;
     font-weight: 900;
-    color: var(--accent-bg-color);
+    color: var(--accent-color);
     font-variant-numeric: tabular-nums;
 }
 
@@ -763,7 +760,7 @@ progressbar text {
 }
 
 .category-icon {
-    color: var(--accent-bg-color);
+    color: var(--accent-color);
     margin-right: 8px;
     -gtk-icon-size: 18px;
 }
@@ -803,11 +800,6 @@ progressbar.usage-bar.medium progress {
 progressbar.usage-bar.high progress {
     background-color: var(--semantic-red);
     box-shadow: 0 0 12px color-mix(in srgb, var(--semantic-red) 30%, transparent);
-}
-
-progressbar.usage-bar.bottleneck progress {
-    background-color: var(--semantic-red);
-    box-shadow: 0 0 20px color-mix(in srgb, var(--semantic-red) 70%, transparent);
 }
 
 /* Chat bubble image attachments */
@@ -861,11 +853,15 @@ def markdown_to_pango(text: str) -> str:
 
     text = re.sub(r"`([^`\n]+)`", _stash_code, text)
 
+    # Bold + italic before bold and italic so nested tags close in valid order
+    text = re.sub(r"\*\*\*(?!\s)(.+?)(?<!\s)\*\*\*", r"<b><i>\1</i></b>", text)
+    text = re.sub(r"(?<!\w)___(?!\s)(.+?)(?<!\s)___(?!\w)", r"<b><i>\1</i></b>", text)
+
     # Bold
     text = re.sub(r"\*\*(?!\s)(.+?)(?<!\s)\*\*", r"<b>\1</b>", text)
     text = re.sub(r"(?<!\w)__(?!\s)(.+?)(?<!\s)__(?!\w)", r"<b>\1</b>", text)
 
-    # Italics (word-boundary guarded for underscores so snake_case names stay intact)
+    # Italics (word boundary guarded for underscores so snake_case names stay intact)
     text = re.sub(r"\*(?!\s)([^*\n]+?)(?<!\s)\*", r"<i>\1</i>", text)
     text = re.sub(r"(?<!\w)_(?!\s)([^_\n]+?)(?<!\s)_(?!\w)", r"<i>\1</i>", text)
 

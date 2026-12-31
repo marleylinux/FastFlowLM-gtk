@@ -1,4 +1,4 @@
-# Network client for local FastFlowLM OpenAI-compatible streaming API
+# Network client for local FastFlowLM OpenAI compatible streaming API
 import asyncio
 import json
 import logging
@@ -93,7 +93,7 @@ async def get_ai_response(app, bubble, thinking_label, messages: List[dict]):
                 f"Server returned status {status} on attempt {attempt + 1}. Body: {response_body[:200]}"
             )
 
-            # Non-transient client error: no point retrying
+            # Permanent client error: no point retrying
             if status != Soup.Status.NONE and status < 500:
                 if status == Soup.Status.BAD_REQUEST:
                     msg_text = "Bad Request (Status 400)"

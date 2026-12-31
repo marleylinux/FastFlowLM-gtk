@@ -46,7 +46,12 @@ def create_code_block(code: str, language_id: str, app=None) -> Gtk.Widget:
     buffer.set_text(code)
 
     scheme_manager = GtkSource.StyleSchemeManager.get_default()
-    scheme = scheme_manager.get_scheme("Adwaita-dark") or scheme_manager.get_scheme("oblivion")
+    is_dark = Adw.StyleManager.get_default().get_dark()
+    scheme = (
+        scheme_manager.get_scheme("Adwaita-dark" if is_dark else "Adwaita")
+        or scheme_manager.get_scheme("Adwaita-dark")
+        or scheme_manager.get_scheme("oblivion")
+    )
     if scheme:
         buffer.set_style_scheme(scheme)
 
@@ -62,7 +67,7 @@ def create_code_block(code: str, language_id: str, app=None) -> Gtk.Widget:
     scrolled.set_vexpand(False)
     scrolled.set_propagate_natural_height(True)
     scrolled.set_min_content_height(100)
-    scrolled.set_min_content_width(480)
+    scrolled.set_min_content_width(300)
     scrolled.set_max_content_height(600)
     scrolled.set_child(view)
 
@@ -99,11 +104,13 @@ def render_message_chunks(app, bubble_box, text: str) -> Optional[Gtk.Label]:
             bubble.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
             bubble.set_selectable(True)
             bubble.set_xalign(0)
-            bubble.set_use_markup(True)
+            markup = utils.markdown_to_pango(content)
             try:
-                bubble.set_markup(utils.markdown_to_pango(content))
-            except Exception as e:
-                logging.error(f"Failed to set pango markup: {e}")
+                Pango.parse_markup(markup, -1, "\x00")
+                bubble.set_use_markup(True)
+                bubble.set_markup(markup)
+            except GLib.Error as e:
+                logging.debug(f"Invalid pango markup, falling back to plain text: {e}")
                 bubble.set_use_markup(False)
                 bubble.set_text(content)
             bubble_box.append(bubble)

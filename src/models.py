@@ -84,7 +84,7 @@ def confirm_download(app, model_data: dict, force: bool = False) -> None:
     heading = "Repair Model?" if force else "Download Model?"
     action_label = "Repair" if force else "Download"
     body = (
-        f"Force re-download all files for {model_name}?\n\nNote: Chat and sidebar controls will stay locked while the download runs (you can cancel it anytime)."
+        f"Force redownload all files for {model_name}?\n\nNote: Chat and sidebar controls will stay locked while the download runs (you can cancel it anytime)."
         if force
         else f"Download {model_name} now?\n\nNote: Chat and sidebar controls will stay locked while the download runs (you can cancel it anytime)."
     )
@@ -263,7 +263,7 @@ def update_model_ui(app, refresh_models: bool = False) -> None:
             app.nav_list.set_tooltip_text(download_msg)
         app.sidebar_box.set_tooltip_text(download_msg)
     else:
-        app.btn_new.set_tooltip_text("New Chat")
+        app.btn_new.set_tooltip_text("New Chat (Ctrl+N)")
         app.history_list.set_tooltip_text(None)
         if hasattr(app, "nav_list") and app.nav_list:
             app.nav_list.set_tooltip_text(None)
@@ -393,7 +393,7 @@ def update_model_ui(app, refresh_models: bool = False) -> None:
                 logo_loaded = True
 
         if not logo_loaded:
-            icon_name = "view-reveal-symbolic" if is_vlm else "cpu-symbolic"
+            icon_name = "view-reveal-symbolic" if is_vlm else "computer-symbolic"
             icon = Gtk.Image.new_from_icon_name(icon_name)
             icon.add_css_class("model-icon")
             box.append(icon)
@@ -479,7 +479,7 @@ def update_model_ui(app, refresh_models: bool = False) -> None:
                 )
                 right_area.append(del_btn)
             else:
-                dl_btn = Gtk.Button.new_from_icon_name("emblem-downloads-symbolic")
+                dl_btn = Gtk.Button.new_from_icon_name("folder-download-symbolic")
                 dl_btn.add_css_class("flat")
                 dl_btn.add_css_class("download-btn")
                 dl_btn.set_tooltip_text("Download Model")

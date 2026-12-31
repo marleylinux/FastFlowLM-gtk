@@ -14,8 +14,18 @@ echo "==> Checking system dependencies..."
 if command -v pacman >/dev/null 2>&1; then
     pacman -S --needed --noconfirm fastflowlm python python-gobject gtk4 libadwaita libsoup3 gtksourceview5 python-psutil xrt-plugin-amdxdna 2>/dev/null || echo "  -> Warning: pacman dependency installation step failed or was skipped. Make sure all dependencies are installed."
 else
-    echo "  -> Non-Arch system detected. Skipping pacman step. Make sure these are installed:"
+    echo "  -> Non Arch system detected. Skipping pacman step. Make sure these are installed:"
     echo "     python>=3.11 gtk4>=4.16 libadwaita>=1.6 gtksourceview5 libsoup3 python-gobject python-psutil fastflowlm xrt-plugin-amdxdna"
+fi
+
+if ! command -v python3 &> /dev/null; then
+  echo "Error: python3 is not installed. Please install Python 3.11 or newer." >&2
+  exit 1
+fi
+
+if ! python3 -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)" &> /dev/null; then
+  echo "Error: Python 3.11+ is required." >&2
+  exit 1
 fi
 
 echo "==> Installing FastFlowLM-gtk..."
@@ -25,15 +35,18 @@ BIN_DIR="/usr/bin"
 APP_DIR="/usr/share/applications"
 
 mkdir -p "$INSTALL_DIR"
-mkdir -p "$INSTALL_DIR/assets"
 mkdir -p "$APP_DIR"
 
 echo "  -> Copying Python files and assets..."
+rm -rf "$INSTALL_DIR/__pycache__" "$INSTALL_DIR/assets"
+rm -f "$INSTALL_DIR"/*.py
+mkdir -p "$INSTALL_DIR/assets"
 cp src/*.py "$INSTALL_DIR/"
 chmod 644 "$INSTALL_DIR"/*.py
 chmod 755 "$INSTALL_DIR/app.py"
+python3 -m compileall -q -f -d "$INSTALL_DIR" "$INSTALL_DIR"
 
-cp -r src/assets/. "$INSTALL_DIR/assets/"
+cp -R src/assets/. "$INSTALL_DIR/assets/"
 find "$INSTALL_DIR/assets" -type d -exec chmod 755 {} +
 find "$INSTALL_DIR/assets" -type f -exec chmod 644 {} +
 

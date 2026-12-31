@@ -24,7 +24,9 @@ import utils
 
 APP_ID = "com.marley.FastFlowLM-gtk"
 APP_NAME = "FastFlowLM-gtk"
-APP_VER = "2.5.8"
+APP_VER = "2.5.9"
+REPO_URL = "https://github.com/marleylinux/FastFlowLM-gtk"
+ISSUE_URL = f"{REPO_URL}/issues"
 DEFAULT_PORT = 52625
 BASE_URL = f"http://127.0.0.1:{DEFAULT_PORT}/v1"
 
@@ -271,8 +273,8 @@ class FlmChatApp(Adw.Application):
         self.update_shortcuts_sensitivity()
 
         self.split_view = Adw.OverlaySplitView()
-        self.split_view.set_min_sidebar_width(200)
-        self.split_view.set_max_sidebar_width(265)
+        self.split_view.set_min_sidebar_width(220)
+        self.split_view.set_max_sidebar_width(275)
         self.split_view.set_sidebar_width_fraction(0.22)
 
         self.sidebar_box = ui.build_sidebar(self)
@@ -286,7 +288,7 @@ class FlmChatApp(Adw.Application):
         self.win.set_content(self.toast_overlay)
 
         menu = Gio.Menu.new()
-        menu.append("Allow Mid-Chat Switch", "app.allow_switch")
+        menu.append("Allow Mid Chat Switch", "app.allow_switch")
         menu.append("Clear All History", "app.clear_history")
 
         theme_menu = Gio.Menu.new()
@@ -487,7 +489,7 @@ class FlmChatApp(Adw.Application):
             if has_model and is_current_installed and not getattr(self, "is_welcome_screen", False):
                 self.btn_eject.set_sensitive(False)
                 if getattr(self, "model_loading", False):
-                    self.btn_eject.set_icon_name("emblem-synchronizing-symbolic")
+                    self.btn_eject.set_icon_name("view-refresh-symbolic")
                     self.btn_eject.set_tooltip_text("Loading model...")
                 else:
                     self.btn_eject.set_sensitive(True)
@@ -935,7 +937,7 @@ class FlmChatApp(Adw.Application):
 
             if success:
                 if memlock_warning:
-                    title = "NPU Alert: Low Memory-Lock Limit (memlock)"
+                    title = "NPU Alert: Low Memory Lock Limit (memlock)"
                     subtitle = (
                         f"Current limit is {memlock_soft_str}. Although validation succeeded, "
                         "unlimited memory locking is required to lock LLM weights."
@@ -959,7 +961,7 @@ class FlmChatApp(Adw.Application):
                 if memlock_warning:
                     title = "NPU Error: Low memlock Limit Detected"
                     subtitle = (
-                        f"NPU validation failed. Locked-memory limit ({memlock_soft_str}) "
+                        f"NPU validation failed. Locked memory limit ({memlock_soft_str}) "
                         "is too low to reserve NPU memory."
                     )
                     if hasattr(self, "diagnostic_fix_btn"):
@@ -1207,7 +1209,7 @@ class FlmChatApp(Adw.Application):
                     ok, buf = pixbuf.save_to_bufferv("jpeg", ["quality"], ["90"])
                     if ok:
                         return base64.b64encode(buf).decode("utf-8")
-                    logging.error(f"Failed JPEG-encode: {img_path}")
+                    logging.error(f"Failed JPEG encode: {img_path}")
                     return None
                 except Exception as e:
                     logging.error(f"Image encode error {img_path}: {e}")
@@ -1317,11 +1319,13 @@ class FlmChatApp(Adw.Application):
                                     thinking_box = None
                                 full_content += text
                                 if bubble is not None:
+                                    markup = utils.markdown_to_pango(full_content)
                                     try:
-                                        markup = utils.markdown_to_pango(full_content)
+                                        Pango.parse_markup(markup, -1, "\x00")
+                                        bubble.set_use_markup(True)
                                         bubble.set_markup(markup)
-                                    except Exception as e:
-                                        logging.error(f"Failed to set pango markup in stream: {e}")
+                                    except GLib.Error as e:
+                                        logging.debug(f"Invalid pango markup in stream: {e}")
                                         bubble.set_use_markup(False)
                                         bubble.set_text(full_content)
                                 display.scroll_to_bottom(self)
@@ -1346,8 +1350,9 @@ class FlmChatApp(Adw.Application):
                             )
                             header.append(copy_btn)
 
-                self.history.append({"role": "assistant", "content": full_content})
-                self.save_session()
+                if full_content:
+                    self.history.append({"role": "assistant", "content": full_content})
+                    self.save_session()
 
             finish_message_ui()
 
@@ -1463,8 +1468,8 @@ class FlmChatApp(Adw.Application):
         about.set_application_icon(APP_ID)
         about.set_version(APP_VER)
         about.set_developer_name("Marley")
-        about.set_website("https://github.com/marleylinux/FastFlowLM-gtk")
-        about.set_issue_url("https://github.com/marleylinux/FastFlowLM-gtk/issues")
+        about.set_website(REPO_URL)
+        about.set_issue_url(ISSUE_URL)
         about.set_license_type(Gtk.License.MIT_X11)
         about.set_comments(
             "A clean GTK4 and Libadwaita desktop chat app for FastFlowLM."

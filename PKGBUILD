@@ -10,7 +10,7 @@ install="fastflowlm-gtk.install"
 depends=('python>=3.11' 'python-gobject' 'gtk4>=4.16' 'libadwaita>=1.6' 'libsoup3' 'gtksourceview5' 'python-psutil' 'fastflowlm' 'xrt-plugin-amdxdna')
 optdepends=('polkit: Automatic memlock setup via pkexec')
 source=("$pkgname-$pkgver.tar.gz::https://github.com/marleylinux/FastFlowLM-gtk/archive/refs/tags/v${pkgver}.tar.gz")
-sha256sums=('a42c34633344b922d2fb4a36e492ae18b9fe370745fee5f10d1f77d89d3d71d3')
+sha256sums=('eda611eceedb6ed44a0dd11a74a1a12477491653a927c2264cae2ced3af8bd02')
 
 package() {
   cd "$srcdir/FastFlowLM-gtk-$pkgver"
